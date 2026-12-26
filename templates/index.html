@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }} — Career Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+</head>
+<body>
+  <canvas id="ambient-bg" aria-hidden="true"></canvas>
+
+  <!-- ================= SCREEN 1: AUTH (SPLIT EDITORIAL) ================= -->
+  <section id="screen-auth" class="screen active">
+    <div class="auth-wrap">
+      <div class="auth-split-card">
+        <!-- Panel Kiri: Branding & Value Prop -->
+        <div class="auth-aside">
+          <div>
+            <div class="brand-row">
+              <div class="brand-mark" style="background:rgba(255,255,255,0.16); box-shadow:none;">AK</div>
+              <div>
+                <div style="font-weight:700; font-size:15px;">ArahKarier</div>
+                <div style="font-size:12px; opacity:0.74;">Career Intelligence</div>
+              </div>
+            </div>
+
+            <div class="auth-aside-badge" style="margin-top:34px;">
+              ● Workspace Pencari Kerja Indonesia
+            </div>
+            <h1 class="auth-aside-title">Cari kerja lebih terarah, tanpa spam lamaran.</h1>
+            <p class="auth-aside-sub">
+              Susun profil secara bertahap, cocokkan lowongan lintas pulau, tinjau kontak resmi, dan siapkan interview dari satu tempat.
+            </p>
+
+            <ul class="auth-features">
+              <li>
+                <span class="auth-feat-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                <span>Peta lokasi nyata dengan zoom pulau, provinsi &amp; kota</span>
+              </li>
+              <li>
+                <span class="auth-feat-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span>
+                <span>Kontak transparan: <strong>verified</strong> vs <strong>inferred</strong></span>
+              </li>
+              <li>
+                <span class="auth-feat-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m22 6-10 7L2 6"/></svg></span>
+                <span>Draf outreach human-in-the-loop &amp; Interview Prep Kit</span>
+              </li>
+            </ul>
+          </div>
+
+          <div style="font-size:12px; opacity:0.65; margin-top:28px;">
+            Tenang · Minim distraksi · Data tersimpan lokal (SQLite)
+          </div>
+        </div>
+
+        <!-- Panel Kanan: Form Masuk / Daftar -->
+        <div class="auth-form-panel">
+          <div>
+            <h2 id="auth-heading" style="margin:0; font-size:23px; font-weight:700; letter-spacing:-0.025em;">Selamat datang kembali</h2>
+            <p id="auth-subheading" class="muted small" style="margin:4px 0 0;">Masuk untuk melanjutkan pencarian karier Anda.</p>
+          </div>
+
+          <div class="auth-tabs">
+            <button id="auth-tab-login" class="auth-tab active" type="button">Masuk</button>
+            <button id="auth-tab-register" class="auth-tab" type="button">Daftar Akun</button>
+          </div>
+
+          <form id="form-login">
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" type="email" placeholder="nama@email.com" required />
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="pw-wrap">
+                <input id="login-password" type="password" placeholder="Masukkan password Anda" required />
+                <button class="pw-toggle" data-pw-target="login-password" type="button">Lihat</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit" style="width:100%; margin-top:8px; padding:12px 16px;">
+              Masuk ke Workspace →
+            </button>
+          </form>
+
+          <form id="form-register" style="display:none;">
+            <div class="field">
+              <label for="reg-name">Nama Lengkap</label>
+              <input id="reg-name" type="text" placeholder="Contoh: Ananta Pratama" required />
+            </div>
+            <div class="field">
+              <label for="reg-email">Email</label>
+              <input id="reg-email" type="email" placeholder="nama@email.com" required />
+            </div>
+            <div class="field">
+              <label for="reg-password">Password</label>
+              <div class="pw-wrap">
+                <input id="reg-password" type="password" minlength="6" placeholder="Minimal 6 karakter" required />
+                <button class="pw-toggle" data-pw-target="reg-password" type="button">Lihat</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit" style="width:100%; margin-top:8px; padding:12px 16px;">
+              Buat Akun &amp; Mulai Setup →
+            </button>
+          </form>
+
+          <div id="auth-error" class="auth-error"></div>
+
+          <div class="auth-hint">
+            Ingin mencoba panel administrator?<br>
+            <button id="btn-fill-admin" class="demo-fill-btn" type="button">
+              Isi Demo Admin (<span class="mono">admin@copilot.local</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 2: FULLSCREEN ONBOARDING WIZARD ================= -->
+  <section id="screen-onboarding" class="screen">
+    <div class="ob-progress-track">
+      <div id="ob-progress" class="ob-progress-fill"></div>
+    </div>
+
+    <div class="ob-topbar">
+      <div class="brand-row">
+        <div class="brand-mark">AK</div>
+        <span class="small muted">Setup Awal Akun</span>
+      </div>
+      <button id="ob-logout" class="btn btn-sm btn-ghost" type="button">Keluar</button>
+    </div>
+
+    <div class="ob-stage">
+      <div id="ob-card" class="ob-card"></div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 3: MAIN APP WORKSPACE ================= -->
+  <section id="screen-app" class="screen">
+    <div class="app-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand-row" style="padding: 0 4px;">
+          <div class="brand-mark">AK</div>
+          <div>
+            <div style="font-weight: 600; font-size: 14px;">ArahKarier</div>
+            <div class="muted small">Workspace</div>
+          </div>
+        </div>
+
+        <nav class="side-nav">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span class="nav-item-left"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="explore" type="button">
+            <span class="nav-item-left"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Explore Jobs</span>
+            <span id="nav-job-count" class="mono small muted"></span>
+          </button>
+          <button class="nav-item" data-view="cv" type="button">
+            <span class="nav-item-left"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>CV Studio</span>
+          </button>
+          <button class="nav-item" data-view="tracker" type="button">
+            <span class="nav-item-left"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="m22 8-10 6L2 8"/></svg>Outreach &amp; Prep</span>
+            <span id="nav-tracker-count" class="mono small muted"></span>
+          </button>
+          <button class="nav-item" data-view="profile" type="button">
+            <span class="nav-item-left"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil Saya</span>
+          </button>
+          <button id="nav-admin" class="nav-item" data-view="admin" type="button" style="display: none;">
+            <span class="nav-item-left"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin Control</span>
+            <span class="badge badge-verified">admin</span>
+          </button>
+        </nav>
+
+        <div class="side-footer">
+          <div class="user-chip" data-jump="profile" style="cursor:pointer;" title="Buka Profil Saya">
+            <div id="user-avatar" class="avatar">CC</div>
+            <div style="min-width: 0;">
+              <div id="user-name" style="font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User</div>
+              <div id="user-role" class="muted small">user</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button id="theme-toggle" class="btn btn-sm btn-ghost" type="button" style="flex: 1;">Gelap</button>
+            <button id="btn-logout" class="btn btn-sm btn-ghost" type="button" style="flex: 1;">Keluar</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Area -->
+      <main class="main-area">
+        <!-- VIEW: DASHBOARD -->
+        <div id="view-dashboard" class="view active">
+          <div class="page-head">
+            <div>
+              <h1 id="dash-greeting" class="page-title">Halo!</h1>
+              <p id="dash-sub" class="page-sub">Ringkasan kecocokan karier dan aktivitas terbaru Anda.</p>
+              <div id="dash-meta-chips" class="chip-row" style="margin-top: 10px;"></div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn" data-jump="cv" type="button">CV Studio</button>
+              <button class="btn btn-primary" data-jump="explore" type="button">Jelajahi Lowongan →</button>
+            </div>
+          </div>
+
+          <!-- Notifikasi CV (terpisah & rapi) -->
+          <div id="cv-notice" class="notice-banner" style="display: none;">
+            <div class="notice-left">
+              <div class="notice-dot">
+                <svg class="nav-icon" style="opacity:1;" viewBox="0 0 24 24">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <path d="M14 2v6h6M12 18v-6M9 15h6"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-weight: 600; font-size: 13.5px;">Lengkapi CV untuk meningkatkan akurasi matching</div>
+                <div class="small muted">Profil onboarding Anda sudah aktif. Unggah PDF/DOCX atau susun draf CV terstruktur di CV Studio.</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" data-jump="cv" type="button">Buka CV Studio →</button>
+          </div>
+
+          <!-- KPI Strip (full width) -->
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total Lowongan</span>
+                <svg class="kpi-icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </div>
+              <div id="kpi-total-jobs" class="kpi-value">0</div>
+              <div class="kpi-foot">Cocok dengan filter aktif</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Fit Score Tertinggi</span>
+                <svg class="kpi-icon" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+              </div>
+              <div id="kpi-top-fit" class="kpi-value">—</div>
+              <div class="kpi-foot">Rekomendasi peringkat #1</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Outreach Aktif</span>
+                <svg class="kpi-icon" viewBox="0 0 24 24"><path d="M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="m22 8-10 6L2 8"/></svg>
+              </div>
+              <div id="kpi-outreach" class="kpi-value">0</div>
+              <div class="kpi-foot">Draf, approved &amp; terkirim</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Status Interview</span>
+                <svg class="kpi-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              </div>
+              <div id="kpi-interview" class="kpi-value">0</div>
+              <div class="kpi-foot">Prep kit siap digunakan</div>
+            </div>
+          </div>
+
+          <!-- Bento 2 Kolom: Rekomendasi Teratas + Kesiapan Profil -->
+          <div class="dash-bento">
+            <div class="card">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px;">
+                <div>
+                  <h2 style="margin:0; font-size:16px; font-weight:700; letter-spacing:-0.015em;">Rekomendasi Teratas</h2>
+                  <div class="muted small" style="margin-top:2px;">Klik lowongan untuk melihat detail gaji, kontak resmi, dan animasi zoom peta lokasi.</div>
+                </div>
+                <button class="btn btn-sm btn-ghost" data-jump="explore" type="button">Lihat Semua →</button>
+              </div>
+              <div id="dash-top-jobs" class="dash-job-stack"></div>
+            </div>
+
+            <div class="card dash-side-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <h2 style="margin:0; font-size:15px; font-weight:700; letter-spacing:-0.015em;">Kesiapan Profil</h2>
+                <span id="dash-ready-pct" class="score-pill high">0%</span>
+              </div>
+              <div class="fit-bar-track" style="margin-bottom:16px;">
+                <div id="dash-ready-bar" class="fit-bar-fill" style="width:0%;"></div>
+              </div>
+              <ul id="dash-checklist" class="dash-checklist"></ul>
+
+              <hr class="divider" />
+
+              <div class="small" style="font-weight:600; color:var(--text-secondary); margin-bottom:8px;">Keahlian Aktif</div>
+              <div id="dash-skills" class="chip-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: EXPLORE JOBS (SPLIT VIEW + LIVE SYNC + MAP) -->
+        <div id="view-explore" class="view">
+          <div class="page-head" style="margin-bottom:16px;">
+            <div>
+              <h1 class="page-title">Explore Jobs</h1>
+              <p class="page-sub">Lowongan live aktif (maks. 60 hari terakhir) dengan detail syarat, kontak resmi, dan peta lokasi.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span id="live-sync-pill" class="badge badge-verified">Live ≤ 60 hari</span>
+              <button id="btn-toggle-id-search" class="btn" type="button">Cari Loker ID</button>
+              <button id="btn-sync-jobs" class="btn btn-primary" type="button">
+                <svg class="nav-icon" style="width:15px;height:15px;opacity:1;" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
+                <span id="btn-sync-label">Sync Loker Live</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel Ringkas Tarik Lowongan Lokal Indonesia (SerpApi) -->
+          <div id="id-search-bar" class="card" style="display:none; padding:14px 18px; margin-bottom:14px;">
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <div style="display:flex; gap:10px; flex-wrap:wrap; flex:1; min-width:260px;">
+                <div class="field" style="margin:0; flex:1.2; min-width:190px;">
+                  <label for="id-query">Posisi / Kata Kunci</label>
+                  <input id="id-query" type="text" placeholder="Contoh: Backend Python / Staff Admin" />
+                </div>
+                <div class="field" style="margin:0; flex:1; min-width:160px;">
+                  <label for="id-location">Kota / Provinsi</label>
+                  <input id="id-location" type="text" value="Jakarta" placeholder="Jakarta, Lampung, Bandung, Bali..." />
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button id="btn-run-id-sync" class="btn btn-primary" type="button">Tarik &amp; Simpan (≤ 60 hari)</button>
+                <span id="id-key-badge" class="badge">SerpApi</span>
+                <button id="btn-close-id-search" class="btn btn-sm btn-ghost" type="button" title="Tutup">✕</button>
+              </div>
+            </div>
+            <div id="id-sync-note" class="muted small" style="margin-top:8px;"></div>
+          </div>
+
+          <!-- Toolbar Filter Rapi -->
+          <div class="card explore-toolbar">
+            <div class="explore-filter-row">
+              <div class="explore-filter-group">
+                <span class="explore-filter-label">Sumber</span>
+                <div id="filter-sources" class="chip-row">
+                  <button class="chip active" type="button" data-filter-source="live">Live (Asli)</button>
+                  <button class="chip" type="button" data-filter-source="remotive">Remotive</button>
+                  <button class="chip" type="button" data-filter-source="google jobs id">Google Jobs ID</button>
+                  <button class="chip" type="button" data-filter-source="arbeitnow">Arbeitnow</button>
+                  <button class="chip" type="button" data-filter-source="">Semua</button>
+                  <button class="chip" type="button" data-filter-source="lokal">Demo Lokal</button>
+                </div>
+              </div>
+
+              <div class="explore-controls-right">
+                <select id="filter-island-select" class="explore-select" aria-label="Filter wilayah">
+                  <option value="">Semua Wilayah</option>
+                  <option value="Remote Global">Remote Global</option>
+                  <option value="Internasional">Internasional</option>
+                  {% for island in islands %}
+                  <option value="{{ island }}">{{ island }}</option>
+                  {% endfor %}
+                </select>
+                <select id="filter-mode" class="explore-select" aria-label="Filter mode kerja">
+                  <option value="">Semua Mode</option>
+                  <option value="remote">Remote</option>
+                  <option value="hybrid">Hybrid</option>
+                  <option value="onsite">Onsite</option>
+                </select>
+                <input id="filter-salary" type="number" step="1000000" min="0" placeholder="Gaji min (Rp)" class="explore-salary-input" />
+                <button id="btn-apply-filter" class="btn btn-sm" type="button">Terapkan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split View -->
+          <div class="explore-grid">
+            <div id="explore-list" class="job-list"></div>
+
+            <div id="explore-detail" class="detail-pane">
+              <div class="detail-map-wrap">
+                <div id="job-map"></div>
+                <div class="ob-map-hint">Scroll untuk zoom</div>
+                <a id="gmaps-link" class="btn btn-sm map-overlay-link" href="#" target="_blank" rel="noopener noreferrer">
+                  Buka di Google Maps ↗
+                </a>
+              </div>
+              <div id="detail-content" class="detail-body">
+                <div class="muted small">Pilih salah satu lowongan di sebelah kiri untuk melihat detail lengkap.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: CV STUDIO -->
+        <div id="view-cv" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">CV Studio &amp; Preferensi</h1>
+              <p class="page-sub">Unggah CV untuk ekstraksi otomatis, susun draf CV ATS dari profil, atau perbarui preferensi Anda.</p>
+            </div>
+            <button id="btn-redo-onboarding" class="btn" type="button">
+              <svg class="nav-icon" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Ulangi Kuis 1-per-1
+            </button>
+          </div>
+
+          <div class="cv-grid">
+            <!-- KOLOM KIRI: Dropzone + Ringkasan Profil -->
+            <div class="cv-stack">
+              <div class="card">
+                <div class="cv-card-head">
+                  <div>
+                    <h2 style="margin:0; font-size:15.5px; font-weight:700; letter-spacing:-0.015em;">Unggah CV Anda</h2>
+                    <div class="muted small" style="margin-top:2px;">Ekstraksi skill &amp; estimasi pengalaman otomatis untuk meningkatkan akurasi ranking.</div>
+                  </div>
+                  <span id="cv-upload-badge" class="badge">Belum ada CV</span>
+                </div>
+
+                <label id="cv-dropzone" class="cv-dropzone" for="cv-file">
+                  <input id="cv-file" type="file" accept=".pdf,.docx,.txt" hidden />
+                  <div class="cv-drop-icon">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <div id="cv-drop-title" style="font-weight:600; font-size:13.5px;">Tarik &amp; lepas file CV di sini, atau klik untuk memilih</div>
+                  <div id="cv-drop-sub" class="muted small">Mendukung PDF, DOCX, atau TXT · Maks. 5 MB</div>
+                  <div class="chip-row" style="margin-top:6px; justify-content:center;">
+                    <span class="badge">PDF</span>
+                    <span class="badge">DOCX</span>
+                    <span class="badge">TXT</span>
+                  </div>
+                </label>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; flex-wrap:wrap;">
+                  <button id="btn-upload-cv" class="btn btn-primary" type="button">Unggah &amp; Ekstrak Skill</button>
+                  <span class="muted small">Data diproses lokal di perangkat Anda</span>
+                </div>
+                <div id="cv-upload-result" class="cv-feedback" style="display:none;"></div>
+              </div>
+
+              <div class="card">
+                <div class="cv-card-head" style="margin-bottom:14px;">
+                  <h2 style="margin:0; font-size:15.5px; font-weight:700; letter-spacing:-0.015em;">Ringkasan Profil Aktif</h2>
+                  <button class="btn btn-sm btn-ghost" data-jump="explore" type="button">Lihat Kecocokan →</button>
+                </div>
+                <div id="cv-profile-summary"></div>
+              </div>
+            </div>
+
+            <!-- KOLOM KANAN: Tab Analisis ATS & Draf CV -->
+            <div class="card cv-preview-card">
+              <div class="cv-card-head" style="margin-bottom:12px;">
+                <div>
+                  <h2 style="margin:0; font-size:15.5px; font-weight:700; letter-spacing:-0.015em;">Hasil Analisis &amp; Studio Draf</h2>
+                  <div class="muted small" style="margin-top:2px;">Skor ATS, deteksi kekurangan, kecocokan lowongan, dan export dokumen.</div>
+                </div>
+              </div>
+
+              <div class="auth-tabs" style="margin:0 0 16px;">
+                <button id="cv-tab-audit" class="auth-tab active" type="button">Audit ATS &amp; Gap</button>
+                <button id="cv-tab-draft" class="auth-tab" type="button">Draf CV (DOCX / TXT)</button>
+              </div>
+
+              <!-- TAB AUDIT -->
+              <div id="cv-pane-audit">
+                <div id="cv-audit-empty" class="cv-paper cv-paper-empty" style="min-height:360px;">
+                  <div class="cv-empty-cta" style="margin:0;">
+                    <svg class="nav-icon" style="width:24px;height:24px;opacity:0.7;" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <div style="font-weight:650; font-size:14px;">Belum ada laporan audit CV</div>
+                    <div class="muted small" style="max-width:340px;">Klik <strong>Unggah &amp; Ekstrak Skill</strong> di sebelah kiri untuk melihat Skor ATS, cek kontak/struktur, saran perbaikan, dan kecocokan dengan lowongan teratas.</div>
+                  </div>
+                </div>
+                <div id="cv-audit-content" style="display:none;"></div>
+              </div>
+
+              <!-- TAB DRAFT: CV ATS INTERNASIONAL (ID / EN + FOTO) -->
+              <div id="cv-pane-draft" style="display:none;">
+                <div class="cv-toolbar-ats">
+                  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div class="cv-lang-switch" role="group" aria-label="Bahasa CV">
+                      <button class="chip active" data-cv-lang="id" type="button">ID · Indonesia</button>
+                      <button class="chip" data-cv-lang="en" type="button">EN · English</button>
+                    </div>
+                    <label class="cv-photo-toggle">
+                      <input id="cv-include-photo" type="checkbox" checked />
+                      <span>Sertakan Foto Profil</span>
+                    </label>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <button id="btn-build-cv" class="btn btn-primary btn-sm" type="button">Generate Preview</button>
+                    <button id="btn-export-docx" class="btn btn-sm" type="button" style="display:none;">Unduh .DOCX</button>
+                    <button id="btn-print-cv" class="btn btn-sm" type="button" style="display:none;">Cetak / PDF</button>
+                    <button id="btn-copy-cv" class="btn btn-sm btn-ghost" type="button" style="display:none;">Salin</button>
+                    <button id="btn-download-cv" class="btn btn-sm btn-ghost" type="button" style="display:none;">.TXT</button>
+                  </div>
+                </div>
+
+                <div id="cv-paper-empty" class="cv-paper cv-paper-empty" style="min-height:340px;">
+                  <div class="cv-skel-line" style="width:42%; height:14px;"></div>
+                  <div class="cv-skel-line" style="width:68%; height:9px;"></div>
+                  <div class="cv-empty-cta">
+                    <div style="font-weight:650; font-size:13.5px;">Pratinjau CV ATS Internasional</div>
+                    <div class="muted small">Pilih bahasa (<strong>ID</strong> / <strong>EN</strong>) dan opsi foto, lalu klik <strong>Generate Preview</strong>.</div>
+                  </div>
+                  <div class="cv-skel-line" style="width:82%; height:8px;"></div>
+                  <div class="cv-skel-line" style="width:60%; height:8px;"></div>
+                </div>
+
+                <!-- Live Styled ATS Paper Sheet -->
+                <div id="cv-ats-sheet" class="ats-sheet" style="display:none;"></div>
+                <pre id="cv-draft-output" style="display:none;"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: TRACKER & INTERVIEW PREP -->
+        <div id="view-tracker" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Outreach Tracker &amp; Prep Kit</h1>
+              <p class="page-sub">Kelola seluruh draf &amp; lamaran secara human-in-the-loop. Ubah status ke <strong>interview</strong> untuk membuka kit persiapan.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" data-jump="explore" type="button">+ Buat Outreach Baru</button>
+              <button id="btn-refresh-tracker" class="btn" type="button">Muat Ulang</button>
+            </div>
+          </div>
+
+          <!-- Pipeline KPI Counters -->
+          <div class="kpi-grid tracker-kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Outreach</div>
+              <div id="trk-kpi-total" class="kpi-value">0</div>
+              <div class="kpi-foot">Semua status tercatat</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Siap / Drafted</div>
+              <div id="trk-kpi-ready" class="kpi-value">0</div>
+              <div class="kpi-foot">Menunggu kirim manual</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Terkirim &amp; Dibalas</div>
+              <div id="trk-kpi-sent" class="kpi-value">0</div>
+              <div class="kpi-foot">Sedang proses follow-up</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Interview / ACC</div>
+              <div id="trk-kpi-interview" class="kpi-value">0</div>
+              <div class="kpi-foot">Prep kit aktif</div>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="card tracker-filter-bar">
+            <div id="tracker-stage-chips" class="chip-row">
+              <button class="chip active" data-trk-stage="" type="button">Semua</button>
+              <button class="chip" data-trk-stage="drafted" type="button">Drafted</button>
+              <button class="chip" data-trk-stage="approved" type="button">Approved</button>
+              <button class="chip" data-trk-stage="sent" type="button">Sent</button>
+              <button class="chip" data-trk-stage="replied" type="button">Replied</button>
+              <button class="chip" data-trk-stage="interview" type="button">Interview</button>
+              <button class="chip" data-trk-stage="rejected" type="button">Rejected</button>
+            </div>
+            <input id="tracker-search" type="text" placeholder="Cari perusahaan, posisi, atau email..." style="width:260px; max-width:100%;" />
+          </div>
+
+          <!-- Empty State (saat belum ada outreach) -->
+          <div id="tracker-empty" class="card tracker-empty-card" style="display:none;">
+            <div class="tracker-empty-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="m22 8-10 6L2 8"/></svg>
+            </div>
+            <h2 style="margin:12px 0 6px; font-size:18px; font-weight:700; letter-spacing:-0.02em;">Belum ada draf outreach</h2>
+            <p class="muted small" style="margin:0; max-width:440px;">
+              Tidak ada auto-blast massal. Semua pesan ditinjau manual sebelum dicatat ke pipeline agar peluang balasan lebih tinggi.
+            </p>
+            <div class="tracker-steps">
+              <div class="tracker-step">
+                <span class="mono badge badge-verified">01</span>
+                <span>Pilih lowongan di <strong>Explore Jobs</strong></span>
+              </div>
+              <div class="tracker-step">
+                <span class="mono badge badge-verified">02</span>
+                <span>Tinjau kontak <strong>verified</strong> &amp; edit draf</span>
+              </div>
+              <div class="tracker-step">
+                <span class="mono badge badge-verified">03</span>
+                <span>Klik <strong>Approve</strong> &amp; pantau status interview</span>
+              </div>
+            </div>
+            <button class="btn btn-primary" data-jump="explore" type="button" style="margin-top:18px;">
+              Jelajahi Lowongan →
+            </button>
+          </div>
+
+          <!-- Table Tracker -->
+          <div id="tracker-table-wrap" class="table-wrap" style="margin-bottom:18px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lowongan</th>
+                  <th>Kontak Tujuan</th>
+                  <th style="width:148px;">Status</th>
+                  <th>Subjek &amp; Catatan</th>
+                  <th style="width:210px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tracker-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Prep Kit Panel -->
+          <div id="prep-panel" class="card" style="display:none; margin-top:18px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+              <div>
+                <span class="badge badge-verified" style="margin-bottom:6px;">Interview Command Kit</span>
+                <h2 id="prep-title" style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">Interview Prep Kit</h2>
+                <div class="muted small" style="margin-top:2px;">Checklist teknis interaktif, simulasi Q&amp;A, dan poin negosiasi gaji.</div>
+              </div>
+              <button id="btn-close-prep" class="btn btn-sm btn-ghost" type="button">Tutup</button>
+            </div>
+            <div class="field">
+              <label for="prep-invitation">Tempel undangan / jadwal interview (opsional)</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="prep-invitation" type="text" placeholder="Contoh: Technical interview Google Meet Kamis 14.00 WIB" style="flex:1; min-width:240px;" />
+                <button id="btn-regen-prep" class="btn btn-primary" type="button">Perbarui Kit</button>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:14px;">
+              <div>
+                <div class="cv-meta-key" style="margin-bottom:8px;">Checklist Teknis (bisa dicentang)</div>
+                <ul id="prep-checklist" class="list-clean small"></ul>
+                <div class="cv-meta-key" style="margin:16px 0 8px;">Poin Negosiasi Gaji</div>
+                <ul id="prep-negotiation" class="list-clean small"></ul>
+              </div>
+              <div>
+                <div class="cv-meta-key" style="margin-bottom:8px;">Simulasi Q&amp;A</div>
+                <ul id="prep-qa" class="list-clean small"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: PROFIL SAYA -->
+        <div id="view-profile" class="view">
+          <!-- Hero Identity Card -->
+          <div class="card pf-hero-card">
+            <div class="pf-cover">
+              <span class="pf-cover-badge">Profil Kandidat</span>
+            </div>
+
+            <div class="pf-hero-body">
+              <div class="pf-hero-left">
+                <div class="pf-avatar-wrap">
+                  <div id="pf-avatar-preview" class="pf-avatar-lg">CC</div>
+                  <label class="pf-avatar-edit" for="pf-avatar-input" title="Pilih foto baru">
+                    <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <input id="pf-avatar-input" type="file" accept=".png,.jpg,.jpeg,.webp" hidden />
+                  </label>
+                </div>
+                <div style="min-width:0;">
+                  <div id="pf-preview-name" class="pf-hero-name">—</div>
+                  <div id="pf-preview-headline" class="muted small" style="margin-top:2px;">Tambahkan headline singkat Anda</div>
+                  <div id="pf-preview-meta" class="muted small mono" style="margin-top:6px;"></div>
+                  <div id="pf-links-preview" class="pf-hero-links"></div>
+                </div>
+              </div>
+
+              <div class="pf-hero-actions">
+                <label class="btn btn-sm" for="pf-avatar-input" style="cursor:pointer;">Upload Foto</label>
+                <button id="btn-edit-avatar" class="btn btn-sm" type="button" style="display:none;">Crop / Mirror</button>
+                <button id="btn-remove-avatar" class="btn btn-sm btn-ghost" type="button" style="display:none;">Hapus</button>
+                <button id="btn-save-profile-top" class="btn btn-primary btn-sm" type="button">Simpan Profil</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabbed Compact Editor -->
+          <form id="pf-form" class="card pf-editor-card">
+            <div class="pf-tabs-row">
+              <div class="auth-tabs pf-tabs">
+                <button class="auth-tab active" data-pf-tab="identity" type="button">Identitas &amp; Bio</button>
+                <button class="auth-tab" data-pf-tab="links" type="button">Kontak &amp; Tautan</button>
+                <button class="auth-tab" data-pf-tab="career" type="button">Info Karier</button>
+              </div>
+              <span id="pf-status" class="muted small">Tersimpan di SQLite lokal</span>
+            </div>
+
+            <!-- Tab 1: Identitas & Bio -->
+            <div id="pf-pane-identity" class="pf-pane active">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="pf-full-name">Nama Lengkap</label>
+                  <input id="pf-full-name" type="text" placeholder="Nama lengkap Anda" required />
+                </div>
+                <div class="field">
+                  <label for="pf-domicile">Domisili / Kota</label>
+                  <input id="pf-domicile" type="text" placeholder="Contoh: Bandar Lampung / Jakarta Selatan" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="pf-headline">Headline Profesional</label>
+                <input id="pf-headline" type="text" placeholder="Contoh: Fullstack Developer · Python, Laravel &amp; UI/UX" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <label for="pf-bio">Ringkasan Diri / Tentang Saya</label>
+                  <span id="pf-bio-count" class="muted mono" style="font-size:11px;">0 / 400</span>
+                </div>
+                <textarea id="pf-bio" rows="4" maxlength="400" placeholder="Ceritakan secara singkat latar belakang, fokus keahlian, dan nilai utama yang Anda tawarkan..."></textarea>
+              </div>
+            </div>
+
+            <!-- Tab 2: Kontak & Tautan -->
+            <div id="pf-pane-links" class="pf-pane">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="pf-phone">No. HP / WhatsApp</label>
+                  <input id="pf-phone" type="text" placeholder="Contoh: 0812-3456-7890" />
+                </div>
+                <div class="field">
+                  <label for="pf-email">Email Akun</label>
+                  <input id="pf-email" type="email" readonly style="opacity:0.72; cursor:not-allowed;" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="pf-portfolio">Portofolio / Website (opsional)</label>
+                  <input id="pf-portfolio" type="text" placeholder="https://portofolio-anda.com" />
+                </div>
+                <div class="field">
+                  <label for="pf-github">GitHub (opsional)</label>
+                  <input id="pf-github" type="text" placeholder="https://github.com/username" />
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="pf-linkedin">LinkedIn (opsional)</label>
+                <input id="pf-linkedin" type="text" placeholder="https://linkedin.com/in/username" />
+              </div>
+            </div>
+
+            <!-- Tab 3: Info Karier -->
+            <div id="pf-pane-career" class="pf-pane">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="pf-role">Target Role</label>
+                  <input id="pf-role" type="text" placeholder="Backend Engineer" />
+                </div>
+                <div class="field">
+                  <label for="pf-exp">Pengalaman (tahun)</label>
+                  <input id="pf-exp" type="number" step="0.5" min="0" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="pf-edu">Pendidikan</label>
+                <input id="pf-edu" type="text" placeholder="S1 Teknik Informatika / SMK RPL" />
+              </div>
+              <div class="pf-career-tip">
+                <span class="muted small">Ingin memperbarui pilihan pulau, kota, sertifikat, atau rentang gaji?</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-sm" data-jump="cv" type="button">Buka CV Studio</button>
+                  <button class="btn btn-sm btn-ghost" id="btn-pf-redo-ob" type="button">Ulangi Kuis 1-per-1</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- VIEW: ADMIN CONTROL PANEL -->
+        <div id="view-admin" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Admin Control Panel</h1>
+              <p class="page-sub">Kelola seluruh akun pengguna, status aktif/suspend, peran, dan pantau aktivitas sistem.</p>
+            </div>
+            <button id="btn-refresh-admin" class="btn" type="button">Muat Ulang</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Akun</div>
+              <div id="adm-total-users" class="kpi-value">0</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Akun Aktif</div>
+              <div id="adm-active-users" class="kpi-value">0</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Outreach</div>
+              <div id="adm-total-outreach" class="kpi-value">0</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Interview</div>
+              <div id="adm-interviews" class="kpi-value">0</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Pengguna</th>
+                  <th>Role</th>
+                  <th>Onboarding / CV</th>
+                  <th>Status</th>
+                  <th style="width: 240px;">Kontrol Akun</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- SLIDE-OVER DRAWER: OUTREACH APPROVAL -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="outreach-drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div id="drawer-company" class="muted small"></div>
+        <h2 id="drawer-title" style="margin: 2px 0 0; font-size: 16px;">Draf Outreach</h2>
+      </div>
+      <button id="btn-close-drawer" class="btn btn-sm btn-ghost" type="button">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div style="margin-bottom: 12px;">
+        <div class="small" style="font-weight: 600; margin-bottom: 6px;">Kanal Kontak Publik</div>
+        <ul id="drawer-contacts" class="list-clean small"></ul>
+        <div id="drawer-contact-warning" class="small muted" style="margin-top: 6px;"></div>
+      </div>
+      <hr class="divider" />
+      <div class="field">
+        <label for="draft-recipient">Tujuan</label>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input id="draft-recipient" type="text" readonly />
+          <span id="draft-recipient-badge" class="badge"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="draft-subject">Subjek</label>
+        <input id="draft-subject" type="text" />
+      </div>
+      <div class="field">
+        <label for="draft-body">Isi Pesan (tinjau sebelum Approve)</label>
+        <textarea id="draft-body" rows="7"></textarea>
+      </div>
+      <div class="field">
+        <label for="draft-followup">Draf Follow-Up</label>
+        <textarea id="draft-followup" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label for="draft-notes">Catatan Internal</label>
+        <input id="draft-notes" type="text" />
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button id="btn-save-draft" class="btn" type="button">Simpan Draft</button>
+      <button id="btn-approve-draft" class="btn btn-primary" type="button">Approve ke Tracker</button>
+    </div>
+  </aside>
+
+  <!-- MODAL: AVATAR CROP, ZOOM & MIRROR -->
+  <div id="avatar-modal-backdrop" class="modal-backdrop">
+    <div id="avatar-modal" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="avatar-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="avatar-modal-title" style="margin:0; font-size:16px; font-weight:700;">Atur Foto Profil</h2>
+          <div class="muted small">Geser foto di dalam lingkaran, zoom, putar, atau balik (mirror).</div>
+        </div>
+        <button id="btn-close-avatar-modal" class="btn btn-sm btn-ghost" type="button">✕</button>
+      </div>
+
+      <div class="crop-stage-wrap">
+        <canvas id="crop-canvas" width="320" height="320"></canvas>
+      </div>
+
+      <div class="crop-controls">
+        <div class="crop-zoom-row">
+          <span class="small muted">Zoom</span>
+          <input id="crop-zoom" type="range" min="1" max="3" step="0.02" value="1" />
+          <span id="crop-zoom-val" class="mono small" style="min-width:38px; text-align:right;">1.0×</span>
+        </div>
+
+        <div class="crop-tool-row">
+          <button id="btn-crop-flipx" class="btn btn-sm" type="button" title="Mirror horizontal">⇄ Mirror</button>
+          <button id="btn-crop-flipy" class="btn btn-sm" type="button" title="Balik vertikal">⇅ Flip V</button>
+          <button id="btn-crop-rotate" class="btn btn-sm" type="button" title="Putar 90 derajat">↻ Putar</button>
+          <button id="btn-crop-reset" class="btn btn-sm btn-ghost" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="btn-cancel-avatar" class="btn btn-ghost" type="button">Batal</button>
+        <button id="btn-apply-avatar" class="btn btn-primary" type="button">Terapkan &amp; Simpan</button>
+      </div>
+    </div>
+  </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/js/ambient-bg.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

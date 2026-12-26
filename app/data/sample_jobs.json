@@ -1,0 +1,393 @@
+[
+  {
+    "id": "job-001",
+    "title": "Backend Engineer (Python / FastAPI)",
+    "company": "NusaPay Digital",
+    "island": "Jawa",
+    "city": "Jakarta Selatan",
+    "work_mode": "hybrid",
+    "salary_min": 12000000,
+    "salary_max": 18000000,
+    "min_experience_years": 2,
+    "required_skills": [
+      "python",
+      "fastapi",
+      "postgresql",
+      "rest api",
+      "git"
+    ],
+    "nice_to_have_skills": [
+      "docker",
+      "redis",
+      "pytest"
+    ],
+    "description": "Membangun layanan API pembayaran berkinerja tinggi, integrasi webhook mitra, serta menjaga reliabilitas database transaksi.",
+    "source_url": "https://careers.nusapay.example/backend-python",
+    "contacts": [
+      {
+        "label": "Tim Rekrutmen Resmi",
+        "value": "careers@nusapay.example",
+        "channel": "email",
+        "status": "verified",
+        "source": "Halaman Karier NusaPay",
+        "note": "Tercantum langsung di halaman lowongan resmi."
+      },
+      {
+        "label": "Pola Email HR",
+        "value": "talent@nusapay.example",
+        "channel": "email",
+        "status": "inferred",
+        "source": "Pola domain perusahaan",
+        "note": "Belum terverifikasi — gunakan kontak resmi sebagai prioritas."
+      }
+    ],
+    "lat": -6.2615,
+    "lng": 106.8106
+  },
+  {
+    "id": "job-002",
+    "title": "Junior Python Developer",
+    "company": "LokaLogistik",
+    "island": "Jawa",
+    "city": "Bandung",
+    "work_mode": "remote",
+    "salary_min": 7500000,
+    "salary_max": 11000000,
+    "min_experience_years": 0.5,
+    "required_skills": [
+      "python",
+      "sql",
+      "rest api",
+      "git"
+    ],
+    "nice_to_have_skills": [
+      "fastapi",
+      "docker",
+      "linux"
+    ],
+    "description": "Membantu pengembangan layanan pelacakan pengiriman, automasi laporan harian, dan pemeliharaan API internal.",
+    "source_url": "https://lokalogistik.example/jobs/junior-python",
+    "contacts": [
+      {
+        "label": "Portal Karier",
+        "value": "https://lokalogistik.example/jobs/junior-python",
+        "channel": "career_page",
+        "status": "verified",
+        "source": "Situs Resmi LokaLogistik",
+        "note": "Formulir lamaran langsung."
+      }
+    ],
+    "lat": -6.9175,
+    "lng": 107.6191
+  },
+  {
+    "id": "job-003",
+    "title": "Data Analyst",
+    "company": "KaryaMart Regional",
+    "island": "Sumatra",
+    "city": "Medan",
+    "work_mode": "hybrid",
+    "salary_min": 7000000,
+    "salary_max": 10500000,
+    "min_experience_years": 1,
+    "required_skills": [
+      "sql",
+      "python",
+      "excel",
+      "data visualization"
+    ],
+    "nice_to_have_skills": [
+      "power bi",
+      "tableau",
+      "statistics"
+    ],
+    "description": "Mengolah data penjualan cabang Sumatra, menyusun dashboard KPI mingguan, dan memberi rekomendasi stok barang.",
+    "source_url": "https://karyamart.example/karir/data-analyst-medan",
+    "contacts": [
+      {
+        "label": "Email HRD Sumatra",
+        "value": "hr.sumatra@karyamart.example",
+        "channel": "email",
+        "status": "verified",
+        "source": "Pengumuman Karier Resmi",
+        "note": "Cantumkan subjek posisi & domisili."
+      }
+    ],
+    "lat": 3.5952,
+    "lng": 98.6722
+  },
+  {
+    "id": "job-004",
+    "title": "Fullstack Engineer (FastAPI + JS)",
+    "company": "Ombak Hospitality Tech",
+    "island": "Bali & Nusa",
+    "city": "Badung",
+    "work_mode": "hybrid",
+    "salary_min": 11000000,
+    "salary_max": 16500000,
+    "min_experience_years": 2,
+    "required_skills": [
+      "python",
+      "fastapi",
+      "javascript",
+      "html",
+      "css",
+      "sql"
+    ],
+    "nice_to_have_skills": [
+      "docker",
+      "tailwind",
+      "pytest"
+    ],
+    "description": "Mengembangkan dashboard reservasi properti wisata di Bali dan Lombok dengan fokus pada kecepatan antarmuka dan API stabil.",
+    "source_url": "https://ombaktech.example/careers/fullstack",
+    "contacts": [
+      {
+        "label": "People Ops",
+        "value": "people@ombaktech.example",
+        "channel": "email",
+        "status": "verified",
+        "source": "Halaman Tentang Kami",
+        "note": "Tercantum resmi untuk pertanyaan karier."
+      },
+      {
+        "label": "Dugaan Engineering Lead",
+        "value": "eng@ombaktech.example",
+        "channel": "email",
+        "status": "inferred",
+        "source": "Pola subdomain/role generik",
+        "note": "Belum terverifikasi."
+      }
+    ],
+    "lat": -8.65,
+    "lng": 115.138
+  },
+  {
+    "id": "job-005",
+    "title": "DevOps / Cloud Engineer",
+    "company": "Mahakam Energi Digital",
+    "island": "Kalimantan",
+    "city": "Balikpapan",
+    "work_mode": "onsite",
+    "salary_min": 14000000,
+    "salary_max": 21000000,
+    "min_experience_years": 2,
+    "required_skills": [
+      "linux",
+      "docker",
+      "ci/cd",
+      "git",
+      "networking"
+    ],
+    "nice_to_have_skills": [
+      "kubernetes",
+      "terraform",
+      "python"
+    ],
+    "description": "Mengelola infrastruktur server operasional, pipeline deployment otomatis, monitoring uptime, dan standar keamanan sistem.",
+    "source_url": "https://mahakamenergi.example/karir/devops",
+    "contacts": [
+      {
+        "label": "Portal Rekrutmen",
+        "value": "https://mahakamenergi.example/karir",
+        "channel": "career_page",
+        "status": "verified",
+        "source": "Situs Resmi Mahakam Energi",
+        "note": "Registrasi akun pelamar melalui portal."
+      },
+      {
+        "label": "Pola Email Rekrutmen",
+        "value": "recruitment@mahakamenergi.example",
+        "channel": "email",
+        "status": "inferred",
+        "source": "Pola umum HR korporat",
+        "note": "Belum terverifikasi — konfirmasi di portal."
+      }
+    ],
+    "lat": -1.2379,
+    "lng": 116.8529
+  },
+  {
+    "id": "job-006",
+    "title": "Frontend Developer",
+    "company": "AnginMamiri Studio",
+    "island": "Sulawesi",
+    "city": "Makassar",
+    "work_mode": "hybrid",
+    "salary_min": 8000000,
+    "salary_max": 12500000,
+    "min_experience_years": 1,
+    "required_skills": [
+      "html",
+      "css",
+      "javascript",
+      "responsive design",
+      "git"
+    ],
+    "nice_to_have_skills": [
+      "react",
+      "typescript",
+      "ui/ux"
+    ],
+    "description": "Menerjemahkan desain editorial menjadi antarmuka web responsif, aksesibel, dan cepat untuk klien UMKM hingga korporasi.",
+    "source_url": "https://anginmamiri.example/jobs/frontend",
+    "contacts": [
+      {
+        "label": "Studio Inbox",
+        "value": "halo@anginmamiri.example",
+        "channel": "email",
+        "status": "verified",
+        "source": "Halaman Kontak Resmi",
+        "note": "Sertakan tautan portofolio."
+      }
+    ],
+    "lat": -5.1477,
+    "lng": 119.4327
+  },
+  {
+    "id": "job-007",
+    "title": "AI / Automation Engineer",
+    "company": "CakraLabs Indonesia",
+    "island": "Jawa",
+    "city": "Surabaya",
+    "work_mode": "remote",
+    "salary_min": 13000000,
+    "salary_max": 20000000,
+    "min_experience_years": 1.5,
+    "required_skills": [
+      "python",
+      "fastapi",
+      "prompt engineering",
+      "rest api",
+      "sql"
+    ],
+    "nice_to_have_skills": [
+      "llm evaluation",
+      "docker",
+      "pytest"
+    ],
+    "description": "Merancang alur ekstraksi dokumen otomatis, structured output LLM, serta sistem human-in-the-loop untuk tim operasional.",
+    "source_url": "https://cakralabs.example/open-roles/ai-engineer",
+    "contacts": [
+      {
+        "label": "Tim Talent CakraLabs",
+        "value": "join@cakralabs.example",
+        "channel": "email",
+        "status": "verified",
+        "source": "Footer Halaman Open Roles",
+        "note": "Boleh melampirkan repo GitHub."
+      }
+    ],
+    "lat": -7.2575,
+    "lng": 112.7521
+  },
+  {
+    "id": "job-008",
+    "title": "Product Designer (UI/UX)",
+    "company": "Rantau Health",
+    "island": "Jawa",
+    "city": "Yogyakarta",
+    "work_mode": "remote",
+    "salary_min": 9000000,
+    "salary_max": 14000000,
+    "min_experience_years": 1,
+    "required_skills": [
+      "figma",
+      "ui/ux",
+      "wireframing",
+      "design system"
+    ],
+    "nice_to_have_skills": [
+      "html",
+      "css",
+      "user research"
+    ],
+    "description": "Merancang alur aplikasi layanan kesehatan yang tenang, jelas, dan mudah dipakai di perangkat mobile maupun desktop.",
+    "source_url": "https://rantauhealth.example/careers/ui-ux",
+    "contacts": [
+      {
+        "label": "LinkedIn Perusahaan",
+        "value": "https://linkedin.com/company/rantauhealth-example",
+        "channel": "linkedin",
+        "status": "inferred",
+        "source": "Pencarian pola profil perusahaan",
+        "note": "Periksa kembali halaman resmi sebelum menghubungi."
+      }
+    ],
+    "lat": -7.7956,
+    "lng": 110.3695
+  },
+  {
+    "id": "job-009",
+    "title": "IT Support & System Administrator",
+    "company": "TimurKargo",
+    "island": "Papua & Maluku",
+    "city": "Ambon",
+    "work_mode": "onsite",
+    "salary_min": 6500000,
+    "salary_max": 9500000,
+    "min_experience_years": 1,
+    "required_skills": [
+      "linux",
+      "networking",
+      "troubleshooting",
+      "sql"
+    ],
+    "nice_to_have_skills": [
+      "python",
+      "docker",
+      "security"
+    ],
+    "description": "Memastikan jaringan kantor cabang, server lokal, dan sistem inventaris pelabuhan berjalan lancar setiap hari.",
+    "source_url": "https://timurkargo.example/karir/sysadmin-ambon",
+    "contacts": [
+      {
+        "label": "HRD Wilayah Timur",
+        "value": "karir@timurkargo.example",
+        "channel": "email",
+        "status": "verified",
+        "source": "Halaman Lowongan Resmi",
+        "note": "Tersedia tunjangan relokasi."
+      }
+    ],
+    "lat": -3.6954,
+    "lng": 128.1814
+  },
+  {
+    "id": "job-010",
+    "title": "QA Engineer (API & Automation)",
+    "company": "SuryaFintech",
+    "island": "Jawa",
+    "city": "Tangerang",
+    "work_mode": "hybrid",
+    "salary_min": 9500000,
+    "salary_max": 14500000,
+    "min_experience_years": 1.5,
+    "required_skills": [
+      "pytest",
+      "python",
+      "rest api",
+      "sql",
+      "git"
+    ],
+    "nice_to_have_skills": [
+      "ci/cd",
+      "docker",
+      "postman"
+    ],
+    "description": "Menyusun skenario pengujian otomatis untuk API finansial, regresi sebelum rilis, dan pelaporan bug terstruktur.",
+    "source_url": "https://suryafintech.example/jobs/qa-automation",
+    "contacts": [
+      {
+        "label": "Recruitment Team",
+        "value": "jobs@suryafintech.example",
+        "channel": "email",
+        "status": "verified",
+        "source": "Job Board Resmi",
+        "note": "Respon rata-rata 3-5 hari kerja."
+      }
+    ],
+    "lat": -6.1783,
+    "lng": 106.6319
+  }
+]
